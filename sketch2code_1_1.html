@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sketch2Code AI — Coder Monks</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --neon:#00f5c4;
+  --neon2:#7b61ff;
+  --bg:#060810;
+  --bg2:#0c1020;
+  --bg3:#111827;
+  --text:#e8f0fe;
+  --muted:#8892a4;
+  --border:rgba(0,245,196,0.15);
+  --glass:rgba(255,255,255,0.04);
+  --font:'Space Grotesk',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;scroll-behavior:smooth}
+
+.noise{position:fixed;inset:0;opacity:.03;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")}
+
+nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(6,8,16,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-size:1.1rem;font-weight:700;letter-spacing:-0.02em;display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.nav-links{display:flex;gap:1.5rem;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:500;letter-spacing:.02em;transition:color .2s}
+.nav-links a:hover{color:var(--neon)}
+.nav-badge{background:linear-gradient(135deg,var(--neon2),var(--neon));color:#000;font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:20px;cursor:pointer}
+
+section{position:relative;z-index:1}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 2rem 4rem;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,196,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,196,0.06) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,black,transparent);-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,black,transparent)}
+.hero-glow{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(123,97,255,0.25) 0%,transparent 70%);pointer-events:none}
+.team-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,245,196,0.08);border:1px solid rgba(0,245,196,0.3);border-radius:30px;padding:6px 16px;font-size:.8rem;font-weight:500;color:var(--neon);letter-spacing:.05em;margin-bottom:2rem}
+.hero h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;line-height:1.1;letter-spacing:-.03em;margin-bottom:1.5rem;max-width:900px}
+.hero h1 span{background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1.1rem;color:var(--muted);max-width:600px;line-height:1.7;margin-bottom:2.5rem}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.btn-primary{background:linear-gradient(135deg,var(--neon),var(--neon2));color:#000;font-weight:700;font-size:.9rem;padding:12px 28px;border-radius:8px;border:none;cursor:pointer;transition:opacity .2s,transform .15s;font-family:var(--font)}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--neon);border:1px solid var(--border);font-weight:600;font-size:.9rem;padding:12px 28px;border-radius:8px;cursor:pointer;transition:all .2s;font-family:var(--font)}
+.btn-outline:hover{border-color:var(--neon);background:rgba(0,245,196,0.06)}
+.hero-stats{display:flex;gap:3rem;margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border)}
+.stat{text-align:center}
+.stat-num{font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:.8rem;color:var(--muted);margin-top:2px;font-weight:500;letter-spacing:.05em}
+
+.section{padding:6rem 2rem;max-width:1100px;margin:0 auto}
+.section-label{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.15em;color:var(--neon);text-transform:uppercase;margin-bottom:1rem;font-family:var(--mono)}
+.section h2{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;letter-spacing:-.02em;margin-bottom:1rem;line-height:1.2}
+.section p.sub{color:var(--muted);font-size:1rem;line-height:1.7;max-width:560px}
+
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:3rem}
+.problem-card{background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+.problem-card .icon{width:40px;height:40px;border-radius:10px;background:rgba(228,75,74,0.15);border:1px solid rgba(228,75,74,0.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:1rem}
+.problem-card h3{font-size:1rem;font-weight:600;margin-bottom:.5rem}
+.problem-card p{font-size:.875rem;color:var(--muted);line-height:1.6}
+.flow-old{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:3rem;padding:1.25rem;background:rgba(228,75,74,0.06);border:1px solid rgba(228,75,74,0.2);border-radius:10px}
+.flow-old span{font-size:.8rem;font-weight:500;color:#e24b4a}
+.flow-arrow{color:var(--muted) !important;font-size:.8rem}
+.flow-time{margin-left:auto;font-size:.8rem;font-family:var(--mono);color:#e24b4a;font-weight:600}
+.flow-new{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:1rem;padding:1.25rem;background:rgba(0,245,196,0.05);border:1px solid rgba(0,245,196,0.2);border-radius:10px}
+.flow-new span{font-size:.8rem;font-weight:500;color:var(--neon)}
+.flow-time-new{margin-left:auto;font-size:.8rem;font-family:var(--mono);color:var(--neon);font-weight:600}
+
+.tech-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:12px;overflow:hidden;margin-top:3rem}
+.tech-box{background:var(--bg2);padding:1.5rem;position:relative}
+.tech-num{font-family:var(--mono);font-size:.7rem;color:var(--neon);font-weight:600;margin-bottom:.5rem;letter-spacing:.1em}
+.tech-box h3{font-size:.9rem;font-weight:600;margin-bottom:.4rem}
+.tech-box p{font-size:.78rem;color:var(--muted);line-height:1.5}
+.tech-icon{font-size:1.5rem;margin-bottom:.75rem}
+.tech-arrow{display:flex;align-items:center;justify-content:center;color:var(--neon);font-size:1.2rem;padding-top:2.5rem}
+
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem}
+.feat-card{background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:1.5rem;transition:border-color .2s,transform .2s}
+.feat-card:hover{border-color:rgba(0,245,196,0.4);transform:translateY(-3px)}
+.feat-icon{width:36px;height:36px;border-radius:8px;background:rgba(0,245,196,0.1);border:1px solid rgba(0,245,196,0.25);display:flex;align-items:center;justify-content:center;font-size:.95rem;margin-bottom:1rem}
+.feat-card h3{font-size:.95rem;font-weight:600;margin-bottom:.4rem}
+.feat-card p{font-size:.82rem;color:var(--muted);line-height:1.6}
+
+.demo-section{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:5rem 2rem}
+.demo-inner{max-width:900px;margin:0 auto}
+.demo-box{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem}
+.upload-zone{border:2px dashed rgba(0,245,196,0.3);border-radius:12px;padding:2.5rem;text-align:center;cursor:pointer;transition:all .2s;background:rgba(0,245,196,0.02);position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--neon);background:rgba(0,245,196,0.06)}
+.upload-zone .upload-icon{font-size:2.5rem;margin-bottom:.75rem;opacity:.6}
+.upload-zone h3{font-size:.95rem;font-weight:600;margin-bottom:.4rem}
+.upload-zone p{font-size:.8rem;color:var(--muted)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.preview-img{width:100%;max-height:200px;object-fit:contain;border-radius:8px;margin-top:1rem;display:none}
+.output-panel{background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.output-tabs{display:flex;border-bottom:1px solid var(--border)}
+.tab{padding:.75rem 1.25rem;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;font-family:var(--font)}
+.tab.active{color:var(--neon);border-bottom-color:var(--neon)}
+.output-content{padding:1.25rem;min-height:220px;font-family:var(--mono);font-size:.8rem;color:#a8b4c8;line-height:1.7}
+.output-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:220px;gap:.5rem;color:var(--muted);font-size:.85rem}
+.loading-dots{display:none;align-items:center;gap:4px;justify-content:center;height:220px}
+.loading-dots span{width:6px;height:6px;border-radius:50%;background:var(--neon);animation:bounce .9s infinite}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+.analyze-btn{width:100%;margin-top:1rem;padding:13px;background:linear-gradient(135deg,var(--neon),var(--neon2));border:none;border-radius:8px;font-weight:700;font-size:.9rem;color:#000;cursor:pointer;font-family:var(--font);transition:opacity .2s;letter-spacing:.01em}
+.analyze-btn:hover{opacity:.88}
+.analyze-btn:disabled{opacity:.4;cursor:not-allowed}
+.neon-tag{display:inline-block;background:rgba(123,97,255,0.12);border:1px solid rgba(123,97,255,0.3);color:#a78bfa;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:6px;font-family:var(--mono)}
+.sample-btn{background:var(--glass);border:1px solid var(--border);color:var(--text);font-size:.78rem;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:var(--font);transition:border-color .2s}
+.sample-btn:hover{border-color:var(--neon);color:var(--neon)}
+
+.stack-grid{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+.stack-pill{display:flex;align-items:center;gap:.5rem;background:var(--glass);border:1px solid var(--border);border-radius:8px;padding:.5rem 1rem;font-size:.82rem;font-weight:500}
+.stack-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+.team-section{padding:5rem 2rem;max-width:900px;margin:0 auto;text-align:center}
+.team-cards{display:flex;gap:1.5rem;justify-content:center;margin-top:2.5rem;flex-wrap:wrap}
+.team-card{background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:1.5rem 2rem;min-width:200px}
+.avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--neon2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:#000;margin:0 auto 1rem}
+.team-card .role{font-size:.78rem;color:var(--neon);font-weight:600;font-family:var(--mono);letter-spacing:.08em;margin-top:.25rem}
+.team-card .name{font-size:1rem;font-weight:600}
+.track-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(123,97,255,0.1);border:1px solid rgba(123,97,255,0.25);border-radius:8px;padding:.75rem 1.25rem;font-size:.85rem;color:#c4b5fd;font-weight:500;margin-top:1.5rem}
+
+footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:.8rem}
+
+.keyword{color:#7b61ff}
+.string{color:#00f5c4}
+.comment{color:#4a5568}
+.tag-c{color:#f472b6}
+
+/* Live Preview */
+.preview-frame-wrap{position:relative;width:100%;min-height:280px;background:#fff;border-radius:8px;overflow:hidden}
+.preview-frame-wrap iframe{width:100%;height:280px;border:none;display:block}
+.preview-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1a1a2e;border-bottom:1px solid var(--border)}
+.preview-dot{width:10px;height:10px;border-radius:50%}
+.preview-url{flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:5px;padding:3px 10px;font-size:.72rem;font-family:var(--mono);color:var(--muted)}
+.device-btns{display:flex;gap:4px;margin-top:.75rem}
+.device-btn{background:var(--glass);border:1px solid var(--border);color:var(--muted);font-size:.75rem;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:var(--font);transition:all .2s}
+.device-btn.active,.device-btn:hover{border-color:var(--neon);color:var(--neon)}
+.copy-btn{background:var(--glass);border:1px solid var(--border);color:var(--muted);font-size:.75rem;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:var(--font);transition:all .2s;margin-left:auto}
+.copy-btn:hover{border-color:var(--neon);color:var(--neon)}
+
+/* Full Live Preview Modal */
+.lp-modal{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:rgba(6,8,16,0.97);backdrop-filter:blur(16px)}
+.lp-modal.open{display:flex}
+.lp-modal-header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.lp-modal-dots{display:flex;gap:6px}
+.lp-modal-dot{width:12px;height:12px;border-radius:50%}
+.lp-modal-url{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:5px 12px;font-size:.78rem;font-family:var(--mono);color:var(--muted);text-align:center}
+.lp-modal-actions{display:flex;gap:6px;margin-left:auto}
+.lp-modal-btn{background:var(--glass);border:1px solid var(--border);color:var(--muted);font-size:.75rem;padding:5px 12px;border-radius:6px;cursor:pointer;font-family:var(--font);transition:all .2s;white-space:nowrap}
+.lp-modal-btn:hover{border-color:var(--neon);color:var(--neon)}
+.lp-modal-close{background:rgba(255,80,80,0.12);border:1px solid rgba(255,80,80,0.3);color:#ff6060;font-size:.75rem;padding:5px 12px;border-radius:6px;cursor:pointer;font-family:var(--font);transition:all .2s}
+.lp-modal-close:hover{background:rgba(255,80,80,0.22);color:#ff9090}
+.lp-modal-toolbar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg3);border-bottom:1px solid var(--border);flex-shrink:0}
+.lp-device-btn{background:var(--glass);border:1px solid var(--border);color:var(--muted);font-size:.78rem;padding:5px 14px;border-radius:6px;cursor:pointer;font-family:var(--font);transition:all .2s}
+.lp-device-btn.active,.lp-device-btn:hover{border-color:var(--neon);color:var(--neon);background:rgba(0,245,196,0.08)}
+.lp-zoom{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:.78rem;color:var(--muted)}
+.lp-zoom button{background:var(--glass);border:1px solid var(--border);color:var(--muted);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.lp-zoom button:hover{border-color:var(--neon);color:var(--neon)}
+.lp-zoom span{font-family:var(--mono);font-size:.75rem;min-width:36px;text-align:center}
+.lp-modal-body{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.01) 0,rgba(255,255,255,0.01) 1px,transparent 0,transparent 50%) 0 0/20px 20px}
+.lp-frame-shell{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.6);transition:width .3s,height .3s;position:relative}
+.lp-frame-shell iframe{width:100%;height:100%;border:none;display:block}
+.lp-frame-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:80px;height:6px;background:#ddd;border-radius:0 0 6px 6px;z-index:2;display:none}
+.lp-mobile-frame .lp-frame-notch{display:block}
+.lp-status{font-size:.75rem;color:var(--muted);font-family:var(--mono)}
+.lp-indicator{width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon);animation:pulse 2s infinite;flex-shrink:0}
+
+/* Floating preview trigger button */
+.open-preview-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(0,245,196,0.1);border:1px solid rgba(0,245,196,0.35);color:var(--neon);font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:6px;cursor:pointer;font-family:var(--font);transition:all .2s;white-space:nowrap}
+.open-preview-btn:hover{background:rgba(0,245,196,0.18);border-color:var(--neon)}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<nav>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Sketch2Code AI
+  </div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#solution">How it works</a>
+    <a href="#demo">Demo</a>
+    <a href="#team">Team</a>
+    <span class="nav-badge">Coder Monks 🚀</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="team-badge">🏆 Design &amp; Creative Tech: AI as a Collaborator</div>
+  <h1>From Sketch to <span>Working App</span><br/>in Seconds</h1>
+  <p>Upload a hand-drawn UI wireframe. Gemini Vision AI reads it, understands every button and layout, and instantly generates React, Flutter, or MERN stack code.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Try the Demo ↓</button>
+    <button class="btn-outline" onclick="document.getElementById('solution').scrollIntoView({behavior:'smooth'})">How it works</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">10x</div><div class="stat-label">Faster Prototyping</div></div>
+    <div class="stat"><div class="stat-num">3s</div><div class="stat-label">Sketch to Code</div></div>
+    <div class="stat"><div class="stat-num">4+</div><div class="stat-label">Output Frameworks</div></div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<div id="problem" style="border-top:1px solid var(--border)">
+<div class="section">
+  <div class="section-label">// the problem</div>
+  <h2>Designers think fast.<br/>Code takes forever.</h2>
+  <p class="sub">A great app idea starts on paper — but turning that sketch into working code takes hours, even days. That gap kills momentum.</p>
+  <div class="problem-grid">
+    <div class="problem-card"><div class="icon">⏳</div><h3>Slow Manual Handoff</h3><p>Designers draw a screen in 5 minutes. Developers spend 3–4 hours recreating every button and layout in code from scratch.</p></div>
+    <div class="problem-card"><div class="icon">❌</div><h3>Error-Prone Translation</h3><p>Spacing drifts, styles get inconsistent, and components get renamed. What the designer imagined rarely survives the handoff.</p></div>
+    <div class="problem-card"><div class="icon">💬</div><h3>Costly Communication Gap</h3><p>Design feedback loops become endless meetings and tickets. Longer cycles delay MVPs and drain team bandwidth.</p></div>
+    <div class="problem-card"><div class="icon">🔄</div><h3>Repetitive Rework</h3><p>Every small change — resize a button, shift a layout — triggers another round of manual coding. Nothing reuses itself.</p></div>
+  </div>
+  <div class="flow-old">
+    <span>Sketch</span><span class="flow-arrow">→</span>
+    <span>Figma Design</span><span class="flow-arrow">→</span>
+    <span>Frontend Dev</span><span class="flow-arrow">→</span>
+    <span>Backend Integration</span><span class="flow-arrow">→</span>
+    <span>Testing</span>
+    <span class="flow-time">≈ 8–16 hrs</span>
+  </div>
+  <div class="flow-new">
+    <span>Sketch</span><span class="flow-arrow" style="color:var(--muted)">→</span>
+    <span>Upload Photo</span><span class="flow-arrow" style="color:var(--muted)">→</span>
+    <span>Sketch2Code AI</span><span class="flow-arrow" style="color:var(--muted)">→</span>
+    <span>Working App</span>
+    <span class="flow-time-new">≈ 3 seconds</span>
+  </div>
+</div>
+</div>
+
+<!-- SOLUTION -->
+<div id="solution" style="border-top:1px solid var(--border)">
+<div class="section">
+  <div class="section-label">// how it works</div>
+  <h2>AI that sees what you drew<br/>and builds what you meant.</h2>
+  <p class="sub">Gemini Vision acts like a senior developer who looked at your sketch — and just started coding.</p>
+  <div class="tech-flow">
+    <div class="tech-box">
+      <div class="tech-icon">📷</div>
+      <div class="tech-num">STEP 01</div>
+      <h3>Upload Sketch</h3>
+      <p>Take a photo of your hand-drawn wireframe. Any paper, whiteboard, or notebook works.</p>
+    </div>
+    <div class="tech-box">
+      <div class="tech-icon">👁️</div>
+      <div class="tech-num">STEP 02</div>
+      <h3>Gemini Vision AI</h3>
+      <p>Detects buttons, inputs, navbars, cards, and screen structure with AI vision analysis.</p>
+    </div>
+    <div class="tech-box">
+      <div class="tech-icon">⚙️</div>
+      <div class="tech-num">STEP 03</div>
+      <h3>AI Code Engine</h3>
+      <p>Converts detected layout into React, Tailwind CSS, Flutter, or MERN stack code.</p>
+    </div>
+    <div class="tech-box">
+      <div class="tech-icon">✨</div>
+      <div class="tech-num">STEP 04</div>
+      <h3>Live Preview</h3>
+      <p>Instantly renders a working UI prototype you can edit, copy, or deploy.</p>
+    </div>
+  </div>
+  <div style="margin-top:3rem">
+    <div class="section-label">// tech stack</div>
+    <div class="stack-grid">
+      <div class="stack-pill"><span class="stack-dot" style="background:#61dafb"></span>React + Vite</div>
+      <div class="stack-pill"><span class="stack-dot" style="background:#38bdf8"></span>Tailwind CSS</div>
+      <div class="stack-pill"><span class="stack-dot" style="background:#68a063"></span>Node.js + Express</div>
+      <div class="stack-pill"><span class="stack-dot" style="background:#4db33d"></span>MongoDB</div>
+      <div class="stack-pill"><span class="stack-dot" style="background:#00f5c4"></span>Gemini Vision API</div>
+      <div class="stack-pill"><span class="stack-dot" style="background:#54c5f8"></span>Flutter (output)</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FEATURES -->
+<div style="border-top:1px solid var(--border)">
+<div class="section">
+  <div class="section-label">// features</div>
+  <h2>Everything you need to<br/>prototype at AI speed.</h2>
+  <div class="features-grid">
+    <div class="feat-card"><div class="feat-icon">🎨</div><h3>Sketch-to-Code</h3><p>Converts any hand-drawn wireframe into production-ready frontend code automatically.</p></div>
+    <div class="feat-card"><div class="feat-icon">⚡</div><h3>Live UI Preview</h3><p>See the generated interface rendered in real-time, side-by-side with your sketch.</p></div>
+    <div class="feat-card"><div class="feat-icon">📋</div><h3>Multi-Framework Output</h3><p>Export to React, Flutter, Tailwind CSS, or full MERN stack with one click.</p></div>
+    <div class="feat-card"><div class="feat-icon">🖱️</div><h3>Editable Components</h3><p>Tweak colours, text, layout, and components directly after generation.</p></div>
+    <div class="feat-card"><div class="feat-icon">📱</div><h3>Multi-Screen Detection</h3><p>Detects and generates multiple app screens from a single sketch session.</p></div>
+    <div class="feat-card"><div class="feat-icon">⬇️</div><h3>One-Click Export</h3><p>Download the complete code or copy it straight to your IDE to keep building.</p></div>
+  </div>
+</div>
+</div>
+
+<!-- DEMO -->
+<div id="demo" class="demo-section">
+  <div class="demo-inner">
+    <div class="section-label">// live demo</div>
+    <h2 style="font-size:2rem;font-weight:700;margin-bottom:.5rem;letter-spacing:-.02em">Try Sketch2Code AI</h2>
+    <p style="color:var(--muted);font-size:.9rem">Upload any sketch image and watch the AI generate code. Or pick a sample below.</p>
+    <div class="demo-box">
+      <div>
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">📸</div>
+          <h3>Drop your sketch here</h3>
+          <p>PNG, JPG, or WebP — any hand-drawn wireframe</p>
+          <input type="file" accept="image/*" id="fileInput" onchange="handleFile(this)">
+          <img class="preview-img" id="previewImg" alt="Uploaded sketch preview">
+        </div>
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyzeSketch()" disabled>⚡ Analyze Sketch</button>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;align-items:center">
+          <span class="neon-tag">Samples →</span>
+          <button class="sample-btn" onclick="loadSample('login')">Login Screen</button>
+          <button class="sample-btn" onclick="loadSample('todo')">To-Do App</button>
+          <button class="sample-btn" onclick="loadSample('ecommerce')">E-Commerce</button>
+        </div>
+      </div>
+      <div class="output-panel">
+        <div class="output-tabs">
+          <div class="tab active" onclick="switchTab(this,'react')">React JSX</div>
+          <div class="tab" onclick="switchTab(this,'json')">JSON Layout</div>
+          <div class="tab" onclick="switchTab(this,'tailwind')">Tailwind</div>
+          <div class="tab" onclick="switchTab(this,'preview')" style="color:#00f5c4;font-weight:700">▶ Live Preview</div>
+        </div>
+        <div class="output-content" id="outputContent">
+          <div class="output-placeholder" id="placeholder">
+            <span style="font-size:2rem;opacity:.3">🖊️</span>
+            <span>Upload a sketch to generate code</span>
+            <span style="font-size:.75rem;opacity:.6">or pick a sample above</span>
+          </div>
+          <div class="loading-dots" id="loadingDots">
+            <span></span><span></span><span></span>
+          </div>
+          <pre id="codeOutput" style="display:none;white-space:pre-wrap;word-break:break-word;font-size:.78rem"></pre>
+          <div id="livePreviewPanel" style="display:none">
+            <div class="device-btns">
+              <button class="device-btn active" onclick="setDevice('desktop',this)">🖥 Desktop</button>
+              <button class="device-btn" onclick="setDevice('tablet',this)">📱 Tablet</button>
+              <button class="device-btn" onclick="setDevice('mobile',this)">📲 Mobile</button>
+              <button class="copy-btn" onclick="copyPreviewCode()">⎘ Copy HTML</button>
+              <button class="open-preview-btn" onclick="openFullPreview()" style="margin-left:6px">⤢ Full Preview</button>
+            </div>
+            <div style="margin-top:.75rem;border:1px solid var(--border);border-radius:10px;overflow:hidden">
+              <div class="preview-bar">
+                <div class="preview-dot" style="background:#ff5f57"></div>
+                <div class="preview-dot" style="background:#febc2e"></div>
+                <div class="preview-dot" style="background:#28c840"></div>
+                <div class="preview-url" id="previewUrl">sketch2code.ai/preview</div>
+              </div>
+              <div id="previewFrameWrap" class="preview-frame-wrap">
+                <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM -->
+<div id="team" style="border-top:1px solid var(--border)">
+<div class="team-section">
+  <div class="section-label" style="display:block;text-align:center">// the builders</div>
+  <h2 style="font-size:2rem;font-weight:700;letter-spacing:-.02em">Team Coder Monks</h2>
+  <div class="team-cards">
+    <div class="team-card">
+      <div class="avatar">HT</div>
+      <div class="name">Hitesh Thakur</div>
+      <div class="role">// Team Leader</div>
+    </div>
+    <div class="team-card">
+      <div class="avatar">JS</div>
+      <div class="name">Jitender Singh</div>
+      <div class="role">// Team Member</div>
+    </div>
+  </div>
+  <div class="track-badge">🎨 Track: Design &amp; Creative Tech — AI as a Collaborator</div>
+</div>
+</div>
+
+<footer>
+  Built with 💚 by Team Coder Monks &nbsp;·&nbsp; Sketch2Code AI &nbsp;·&nbsp; Hackathon 2026
+</footer>
+
+<!-- FULL LIVE PREVIEW MODAL -->
+<div class="lp-modal" id="lpModal">
+  <div class="lp-modal-header">
+    <div class="lp-modal-dots">
+      <div class="lp-modal-dot" style="background:#ff5f57"></div>
+      <div class="lp-modal-dot" style="background:#febc2e"></div>
+      <div class="lp-modal-dot" style="background:#28c840"></div>
+    </div>
+    <div class="lp-modal-url" id="lpModalUrl">sketch2code.ai/preview</div>
+    <div class="lp-modal-actions">
+      <button class="lp-modal-btn" onclick="openInNewTab()" title="Open in real browser tab">↗ New Tab</button>
+      <button class="lp-modal-btn" onclick="copyPreviewCode()" id="lpCopyBtn">⎘ Copy HTML</button>
+      <button class="lp-modal-close" onclick="closeFullPreview()">✕ Close</button>
+    </div>
+  </div>
+  <div class="lp-modal-toolbar">
+    <div style="display:flex;gap:6px">
+      <button class="lp-device-btn active" onclick="lpSetDevice('desktop',this)">🖥 Desktop</button>
+      <button class="lp-device-btn" onclick="lpSetDevice('tablet',this)">⬜ Tablet</button>
+      <button class="lp-device-btn" onclick="lpSetDevice('mobile',this)">📱 Mobile</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:1.5rem">
+      <div class="lp-indicator"></div>
+      <span class="lp-status" id="lpStatus">Live Preview — Login Screen</span>
+    </div>
+    <div class="lp-zoom">
+      <button onclick="lpZoom(-10)">−</button>
+      <span id="lpZoomLabel">100%</span>
+      <button onclick="lpZoom(10)">+</button>
+    </div>
+  </div>
+  <div class="lp-modal-body" id="lpModalBody">
+    <div class="lp-frame-shell" id="lpFrameShell">
+      <div class="lp-frame-notch" id="lpNotch"></div>
+      <iframe id="lpFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+const samples = {
+  login: {
+    react: `<span class="comment">// Generated by Sketch2Code AI — Login Screen</span>
+<span class="keyword">import</span> { useState } <span class="keyword">from</span> <span class="string">"react"</span>;
+
+<span class="keyword">export default function</span> LoginScreen() {
+  <span class="keyword">const</span> [email, setEmail] = useState(<span class="string">""</span>);
+  <span class="keyword">const</span> [pass, setPass] = useState(<span class="string">""</span>);
+
+  <span class="keyword">return</span> (
+    <span class="tag-c">&lt;div</span> className=<span class="string">"min-h-screen flex items-center justify-center bg-gray-50"</span><span class="tag-c">&gt;</span>
+      <span class="tag-c">&lt;div</span> className=<span class="string">"bg-white p-8 rounded-2xl shadow-lg w-96"</span><span class="tag-c">&gt;</span>
+        <span class="tag-c">&lt;h1</span> className=<span class="string">"text-2xl font-bold mb-6"</span><span class="tag-c">&gt;</span>Login<span class="tag-c">&lt;/h1&gt;</span>
+        <span class="tag-c">&lt;input</span> type=<span class="string">"email"</span> placeholder=<span class="string">"Email"</span>
+          className=<span class="string">"w-full border rounded-lg px-4 py-3 mb-3"</span> <span class="tag-c">/&gt;</span>
+        <span class="tag-c">&lt;input</span> type=<span class="string">"password"</span> placeholder=<span class="string">"Password"</span>
+          className=<span class="string">"w-full border rounded-lg px-4 py-3"</span> <span class="tag-c">/&gt;</span>
+        <span class="tag-c">&lt;button</span> className=<span class="string">"mt-5 w-full bg-blue-600 text-white py-3 rounded-lg font-semibold"</span><span class="tag-c">&gt;</span>
+          Login
+        <span class="tag-c">&lt;/button&gt;</span>
+      <span class="tag-c">&lt;/div&gt;</span>
+    <span class="tag-c">&lt;/div&gt;</span>
+  );
+}`,
+    json: `{
+  <span class="string">"screen"</span>: <span class="string">"Login Page"</span>,
+  <span class="string">"components"</span>: [
+    { <span class="string">"type"</span>: <span class="string">"heading"</span>, <span class="string">"text"</span>: <span class="string">"Login"</span>, <span class="string">"size"</span>: <span class="string">"2xl"</span> },
+    { <span class="string">"type"</span>: <span class="string">"input"</span>, <span class="string">"label"</span>: <span class="string">"Email"</span>, <span class="string">"inputType"</span>: <span class="string">"email"</span> },
+    { <span class="string">"type"</span>: <span class="string">"input"</span>, <span class="string">"label"</span>: <span class="string">"Password"</span>, <span class="string">"inputType"</span>: <span class="string">"password"</span> },
+    { <span class="string">"type"</span>: <span class="string">"button"</span>, <span class="string">"text"</span>: <span class="string">"Login"</span>, <span class="string">"variant"</span>: <span class="string">"primary"</span> }
+  ],
+  <span class="string">"layout"</span>: <span class="string">"centered-card"</span>,
+  <span class="string">"confidence"</span>: <span class="string">"0.94"</span>
+}`,
+    tailwind: `<span class="comment">/* Tailwind classes extracted from sketch */</span>
+
+<span class="comment">/* Screen container */</span>
+.screen {
+  @apply min-h-screen flex items-center justify-center bg-gray-50;
+}
+
+<span class="comment">/* Card wrapper */</span>
+.card {
+  @apply bg-white p-8 rounded-2xl shadow-lg w-96;
+}
+
+<span class="comment">/* Input fields */</span>
+.input-field {
+  @apply w-full border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500;
+}
+
+<span class="comment">/* Login button */</span>
+.btn-login {
+  @apply w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700;
+}`
+  },
+  todo: {
+    react: `<span class="comment">// Generated by Sketch2Code AI — To-Do App</span>
+<span class="keyword">import</span> { useState } <span class="keyword">from</span> <span class="string">"react"</span>;
+
+<span class="keyword">export default function</span> TodoApp() {
+  <span class="keyword">const</span> [tasks, setTasks] = useState([]);
+  <span class="keyword">const</span> [input, setInput] = useState(<span class="string">""</span>);
+
+  <span class="keyword">const</span> addTask = () => {
+    <span class="keyword">if</span> (input.trim()) {
+      setTasks([...tasks, { text: input, done: <span class="keyword">false</span> }]);
+      setInput(<span class="string">""</span>);
+    }
+  };
+
+  <span class="keyword">return</span> (
+    <span class="tag-c">&lt;div</span> className=<span class="string">"max-w-md mx-auto p-6"</span><span class="tag-c">&gt;</span>
+      <span class="tag-c">&lt;h1</span> className=<span class="string">"text-3xl font-bold mb-6"</span><span class="tag-c">&gt;</span>My Tasks<span class="tag-c">&lt;/h1&gt;</span>
+      <span class="tag-c">&lt;div</span> className=<span class="string">"flex gap-2 mb-4"</span><span class="tag-c">&gt;</span>
+        <span class="tag-c">&lt;input</span> value={input}
+          onChange={e => setInput(e.target.value)}
+          placeholder=<span class="string">"Add a task..."</span>
+          className=<span class="string">"flex-1 border rounded-lg px-4 py-2"</span> <span class="tag-c">/&gt;</span>
+        <span class="tag-c">&lt;button</span> onClick={addTask}
+          className=<span class="string">"bg-green-500 text-white px-4 py-2 rounded-lg"</span><span class="tag-c">&gt;</span>
+          Add
+        <span class="tag-c">&lt;/button&gt;</span>
+      <span class="tag-c">&lt;/div&gt;</span>
+      {tasks.map((t, i) => (
+        <span class="tag-c">&lt;div</span> key={i} className=<span class="string">"flex items-center gap-3 p-3 border-b"</span><span class="tag-c">&gt;</span>
+          <span class="tag-c">&lt;span&gt;</span>{t.text}<span class="tag-c">&lt;/span&gt;</span>
+        <span class="tag-c">&lt;/div&gt;</span>
+      ))}
+    <span class="tag-c">&lt;/div&gt;</span>
+  );
+}`,
+    json: `{
+  <span class="string">"screen"</span>: <span class="string">"To-Do App"</span>,
+  <span class="string">"components"</span>: [
+    { <span class="string">"type"</span>: <span class="string">"heading"</span>, <span class="string">"text"</span>: <span class="string">"My Tasks"</span> },
+    { <span class="string">"type"</span>: <span class="string">"input"</span>, <span class="string">"label"</span>: <span class="string">"Add a task..."</span> },
+    { <span class="string">"type"</span>: <span class="string">"button"</span>, <span class="string">"text"</span>: <span class="string">"Add Task"</span>, <span class="string">"variant"</span>: <span class="string">"primary"</span> },
+    { <span class="string">"type"</span>: <span class="string">"list"</span>, <span class="string">"label"</span>: <span class="string">"Task items"</span>, <span class="string">"dynamic"</span>: true }
+  ],
+  <span class="string">"layout"</span>: <span class="string">"single-column"</span>,
+  <span class="string">"confidence"</span>: <span class="string">"0.97"</span>
+}`,
+    tailwind: `.task-container { @apply max-w-md mx-auto p-6; }
+.task-header { @apply text-3xl font-bold mb-6; }
+.input-row { @apply flex gap-2 mb-4; }
+.task-input { @apply flex-1 border rounded-lg px-4 py-2 text-sm focus:ring-2; }
+.btn-add { @apply bg-green-500 text-white px-4 py-2 rounded-lg font-semibold; }
+.task-item { @apply flex items-center gap-3 p-3 border-b last:border-0 text-sm; }`
+  },
+  ecommerce: {
+    react: `<span class="comment">// Generated by Sketch2Code AI — E-Commerce Card</span>
+<span class="keyword">export default function</span> ProductCard({ product }) {
+  <span class="keyword">return</span> (
+    <span class="tag-c">&lt;div</span> className=<span class="string">"bg-white rounded-2xl overflow-hidden shadow-sm border"</span><span class="tag-c">&gt;</span>
+      <span class="tag-c">&lt;img</span> src={product.image} alt={product.name}
+        className=<span class="string">"w-full h-48 object-cover"</span> <span class="tag-c">/&gt;</span>
+      <span class="tag-c">&lt;div</span> className=<span class="string">"p-4"</span><span class="tag-c">&gt;</span>
+        <span class="tag-c">&lt;h3</span> className=<span class="string">"font-semibold text-lg"</span><span class="tag-c">&gt;</span>{product.name}<span class="tag-c">&lt;/h3&gt;</span>
+        <span class="tag-c">&lt;p</span> className=<span class="string">"text-gray-500 text-sm mt-1"</span><span class="tag-c">&gt;</span>{product.description}<span class="tag-c">&lt;/p&gt;</span>
+        <span class="tag-c">&lt;div</span> className=<span class="string">"flex items-center justify-between mt-4"</span><span class="tag-c">&gt;</span>
+          <span class="tag-c">&lt;span</span> className=<span class="string">"text-2xl font-bold text-blue-600"</span><span class="tag-c">&gt;</span>
+            ₹{product.price}
+          <span class="tag-c">&lt;/span&gt;</span>
+          <span class="tag-c">&lt;button</span> className=<span class="string">"bg-orange-500 text-white px-4 py-2 rounded-lg text-sm"</span><span class="tag-c">&gt;</span>
+            Add to Cart
+          <span class="tag-c">&lt;/button&gt;</span>
+        <span class="tag-c">&lt;/div&gt;</span>
+      <span class="tag-c">&lt;/div&gt;</span>
+    <span class="tag-c">&lt;/div&gt;</span>
+  );
+}`,
+    json: `{
+  <span class="string">"screen"</span>: <span class="string">"Product Listing"</span>,
+  <span class="string">"components"</span>: [
+    { <span class="string">"type"</span>: <span class="string">"navbar"</span>, <span class="string">"items"</span>: [<span class="string">"Home"</span>, <span class="string">"Shop"</span>, <span class="string">"Cart"</span>] },
+    { <span class="string">"type"</span>: <span class="string">"search"</span>, <span class="string">"placeholder"</span>: <span class="string">"Search products..."</span> },
+    {
+      <span class="string">"type"</span>: <span class="string">"grid"</span>,
+      <span class="string">"columns"</span>: 3,
+      <span class="string">"children"</span>: <span class="string">"ProductCard"</span>
+    },
+    { <span class="string">"type"</span>: <span class="string">"button"</span>, <span class="string">"text"</span>: <span class="string">"Add to Cart"</span>, <span class="string">"variant"</span>: <span class="string">"primary"</span> }
+  ],
+  <span class="string">"layout"</span>: <span class="string">"grid-listing"</span>,
+  <span class="string">"confidence"</span>: <span class="string">"0.91"</span>
+}`,
+    tailwind: `.product-card { @apply bg-white rounded-2xl overflow-hidden shadow-sm border; }
+.product-img { @apply w-full h-48 object-cover; }
+.product-body { @apply p-4; }
+.product-title { @apply font-semibold text-lg; }
+.product-desc { @apply text-gray-500 text-sm mt-1; }
+.product-footer { @apply flex items-center justify-between mt-4; }
+.product-price { @apply text-2xl font-bold text-blue-600; }
+.btn-cart { @apply bg-orange-500 text-white px-4 py-2 rounded-lg text-sm font-semibold; }`
+  }
+};
+
+let currentTab = 'react';
+let currentSample = null;
+
+const previewHTML = {
+  login: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:20px;padding:2.5rem 2rem;width:100%;max-width:380px;box-shadow:0 25px 60px rgba(0,0,0,0.25)}
+.logo{text-align:center;margin-bottom:1.5rem}
+.logo-icon{width:56px;height:56px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto .75rem}
+h2{font-size:1.5rem;font-weight:700;color:#1a1a2e;text-align:center;margin-bottom:.25rem}
+p{text-align:center;color:#888;font-size:.85rem;margin-bottom:1.75rem}
+label{display:block;font-size:.8rem;font-weight:600;color:#444;margin-bottom:.4rem}
+input{width:100%;border:1.5px solid #e0e0e0;border-radius:10px;padding:11px 14px;font-size:.9rem;margin-bottom:1rem;outline:none;transition:border-color .2s;font-family:inherit}
+input:focus{border-color:#667eea}
+.forgot{text-align:right;font-size:.78rem;color:#667eea;margin-top:-.5rem;margin-bottom:1.25rem;cursor:pointer}
+.btn{width:100%;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:10px;padding:13px;font-size:.95rem;font-weight:600;cursor:pointer;font-family:inherit}
+.divider{text-align:center;color:#aaa;font-size:.8rem;margin:1.25rem 0;position:relative}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:#eee}
+.divider::before{left:0}.divider::after{right:0}
+.social{display:flex;gap:.75rem}
+.social-btn{flex:1;border:1.5px solid #e0e0e0;border-radius:10px;padding:10px;font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit;background:#fff;color:#444;text-align:center}
+.footer-link{text-align:center;font-size:.82rem;color:#888;margin-top:1.25rem}
+.footer-link a{color:#667eea;font-weight:600;text-decoration:none}
+</style></head><body>
+<div class="card">
+  <div class="logo"><div class="logo-icon">✦</div><h2>Welcome back</h2><p>Sign in to your account</p></div>
+  <label>Email address</label>
+  <input type="email" placeholder="you@example.com">
+  <label>Password</label>
+  <input type="password" placeholder="••••••••">
+  <div class="forgot">Forgot password?</div>
+  <button class="btn">Sign In</button>
+  <div class="divider">or continue with</div>
+  <div class="social">
+    <button class="social-btn">🌐 Google</button>
+    <button class="social-btn">🍎 Apple</button>
+  </div>
+  <div class="footer-link">Don't have an account? <a href="#">Sign up</a></div>
+</div>
+</body></html>`,
+
+  todo: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh;padding:24px}
+.app{max-width:480px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+h1{font-size:1.6rem;font-weight:800;color:#1a1a2e}
+.badge{background:#6c63ff;color:#fff;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:20px}
+.add-box{background:#fff;border-radius:16px;padding:1rem;display:flex;gap:.75rem;margin-bottom:1.25rem;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+input{flex:1;border:1.5px solid #e8e8e8;border-radius:10px;padding:10px 14px;font-size:.9rem;outline:none;font-family:inherit}
+input:focus{border-color:#6c63ff}
+.add-btn{background:#6c63ff;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;font-family:inherit}
+.filters{display:flex;gap:.5rem;margin-bottom:1rem}
+.filter{padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:600;cursor:pointer;border:none;font-family:inherit}
+.filter.all{background:#6c63ff;color:#fff}
+.filter.active-f{background:#fff;color:#666}
+.filter.done-f{background:#fff;color:#666}
+.task{background:#fff;border-radius:14px;padding:1rem 1.25rem;margin-bottom:.65rem;display:flex;align-items:center;gap:.85rem;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+.check{width:22px;height:22px;border-radius:50%;border:2px solid #ddd;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.check.done{background:#6c63ff;border-color:#6c63ff;color:#fff;font-size:.75rem}
+.task-text{flex:1;font-size:.9rem;color:#333}
+.task-text.done{text-decoration:line-through;color:#aaa}
+.task-tag{font-size:.7rem;font-weight:600;padding:3px 8px;border-radius:6px}
+.tag-work{background:#e8f4ff;color:#3b82f6}
+.tag-personal{background:#fef3e8;color:#f59e0b}
+.tag-health{background:#e8fdf0;color:#10b981}
+.del{color:#ddd;cursor:pointer;font-size:.9rem}
+.progress{background:#fff;border-radius:14px;padding:1rem 1.25rem;margin-top:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+.prog-label{display:flex;justify-content:space-between;font-size:.8rem;color:#888;margin-bottom:.5rem}
+.prog-bar{background:#f0f0f0;border-radius:10px;height:8px}
+.prog-fill{background:linear-gradient(90deg,#6c63ff,#a78bfa);border-radius:10px;height:8px;width:60%}
+</style></head><body>
+<div class="app">
+  <header><h1>My Tasks ✓</h1><span class="badge">6 tasks</span></header>
+  <div class="add-box">
+    <input placeholder="Add a new task...">
+    <button class="add-btn">+ Add</button>
+  </div>
+  <div class="filters">
+    <button class="filter all">All</button>
+    <button class="filter active-f">Active</button>
+    <button class="filter done-f">Done</button>
+  </div>
+  <div class="task"><div class="check done">✓</div><span class="task-text done">Design the login screen</span><span class="task-tag tag-work">Work</span><span class="del">🗑</span></div>
+  <div class="task"><div class="check done">✓</div><span class="task-text done">Set up Gemini Vision API</span><span class="task-tag tag-work">Work</span><span class="del">🗑</span></div>
+  <div class="task"><div class="check"></div><span class="task-text">Build the sketch upload feature</span><span class="task-tag tag-work">Work</span><span class="del">🗑</span></div>
+  <div class="task"><div class="check"></div><span class="task-text">Write presentation script</span><span class="task-tag tag-personal">Personal</span><span class="del">🗑</span></div>
+  <div class="task"><div class="check"></div><span class="task-text">Morning run 5km</span><span class="task-tag tag-health">Health</span><span class="del">🗑</span></div>
+  <div class="task"><div class="check"></div><span class="task-text">Review hackathon submission</span><span class="task-tag tag-work">Work</span><span class="del">🗑</span></div>
+  <div class="progress">
+    <div class="prog-label"><span>Progress</span><span>2 / 6 done</span></div>
+    <div class="prog-bar"><div class="prog-fill"></div></div>
+  </div>
+</div>
+</body></html>`,
+
+  ecommerce: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#f8f9fa;min-height:100vh}
+nav{background:#fff;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
+.nav-brand{font-size:1.2rem;font-weight:800;color:#1a1a2e}
+.nav-brand span{color:#ff6b35}
+.nav-links{display:flex;gap:1.5rem;font-size:.85rem;color:#555}
+.nav-links a{text-decoration:none;color:#555;font-weight:500}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.cart-btn{background:#ff6b35;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}
+.search-bar{display:flex;align-items:center;gap:.75rem;padding:1rem 1.5rem;background:#fff;border-bottom:1px solid #eee}
+.search-bar input{flex:1;border:1.5px solid #e8e8e8;border-radius:10px;padding:9px 14px;font-size:.88rem;outline:none;font-family:inherit}
+.search-bar input:focus{border-color:#ff6b35}
+.filter-btn{background:#ff6b35;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit}
+.hero-banner{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:2rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.hero-text h2{font-size:1.4rem;font-weight:800;margin-bottom:.4rem}
+.hero-text p{font-size:.85rem;color:#aaa;margin-bottom:1rem}
+.hero-btn{background:#ff6b35;color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit}
+.hero-badge{background:rgba(255,107,53,0.15);border:1px solid rgba(255,107,53,0.4);border-radius:12px;padding:1rem 1.5rem;color:#ff6b35;font-size:2rem;font-weight:800;text-align:center}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.5rem;font-size:.9rem;font-weight:700;color:#1a1a2e}
+.see-all{color:#ff6b35;font-size:.8rem;font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.85rem;padding:0 1.5rem 1.5rem}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.06)}
+.card-img{height:120px;display:flex;align-items:center;justify-content:center;font-size:2.5rem}
+.card-body{padding:.75rem}
+.card-name{font-size:.85rem;font-weight:700;color:#1a1a2e;margin-bottom:.25rem}
+.card-cat{font-size:.72rem;color:#aaa;margin-bottom:.5rem}
+.card-foot{display:flex;align-items:center;justify-content:space-between}
+.card-price{font-size:.95rem;font-weight:800;color:#ff6b35}
+.card-btn{background:#ff6b35;color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit}
+.card-badge{position:absolute;top:8px;left:8px;background:#ff6b35;color:#fff;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:5px}
+.card-wrap{position:relative}
+</style></head><body>
+<nav>
+  <div class="nav-brand">Shop<span>AI</span></div>
+  <div class="nav-links"><a href="#">Home</a><a href="#">Shop</a><a href="#">Deals</a></div>
+  <div class="nav-right"><button class="cart-btn">🛒 Cart (3)</button></div>
+</nav>
+<div class="search-bar">
+  <input placeholder="Search products...">
+  <button class="filter-btn">Filter</button>
+</div>
+<div class="hero-banner">
+  <div class="hero-text">
+    <h2>Flash Sale 🔥<br/>Up to 60% Off</h2>
+    <p>Limited time offers on top picks</p>
+    <button class="hero-btn">Shop Now →</button>
+  </div>
+  <div class="hero-badge">60%<br/><span style="font-size:.9rem">OFF</span></div>
+</div>
+<div class="section-header"><span>Featured Products</span><span class="see-all">See all →</span></div>
+<div class="grid">
+  <div class="card-wrap"><div class="card-badge">NEW</div><div class="card"><div class="card-img" style="background:#fff0e8">🎧</div><div class="card-body"><div class="card-name">Pro Headphones</div><div class="card-cat">Electronics</div><div class="card-foot"><span class="card-price">₹1,299</span><button class="card-btn">+ Add</button></div></div></div></div>
+  <div class="card-wrap"><div class="card-badge" style="background:#10b981">SALE</div><div class="card"><div class="card-img" style="background:#e8f4ff">👟</div><div class="card-body"><div class="card-name">Sneaker Pro X</div><div class="card-cat">Footwear</div><div class="card-foot"><span class="card-price">₹899</span><button class="card-btn">+ Add</button></div></div></div></div>
+  <div class="card-wrap"><div class="card"><div class="card-img" style="background:#f0e8ff">⌚</div><div class="card-body"><div class="card-name">Smart Watch</div><div class="card-cat">Wearables</div><div class="card-foot"><span class="card-price">₹2,499</span><button class="card-btn">+ Add</button></div></div></div></div>
+  <div class="card-wrap"><div class="card"><div class="card-img" style="background:#e8fff0">🎒</div><div class="card-body"><div class="card-name">Travel Bag</div><div class="card-cat">Accessories</div><div class="card-foot"><span class="card-price">₹649</span><button class="card-btn">+ Add</button></div></div></div></div>
+</div>
+</body></html>`
+};
+
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('previewImg');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    document.getElementById('analyzeBtn').disabled = false;
+    currentSample = 'login';
+    const zone = document.getElementById('uploadZone');
+    zone.querySelector('h3').textContent = 'Sketch uploaded!';
+    zone.querySelector('p').textContent = 'Click "Analyze Sketch" to generate code';
+  };
+  reader.readAsDataURL(file);
+}
+
+function loadSample(name) {
+  currentSample = name;
+  document.getElementById('analyzeBtn').disabled = false;
+  const zone = document.getElementById('uploadZone');
+  zone.style.borderColor = 'var(--neon)';
+  const labels = { login: 'Login Screen', todo: 'To-Do App', ecommerce: 'E-Commerce' };
+  zone.querySelector('h3').textContent = 'Sample: ' + labels[name];
+  zone.querySelector('p').textContent = 'Click "Analyze Sketch" to generate code';
+  document.getElementById('previewImg').style.display = 'none';
+  if (currentTab === 'preview') {
+    showLivePreview(name);
+  } else {
+    showOutput(name, currentTab);
+  }
+}
+
+function switchTab(el, tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = tab;
+  if (tab === 'preview') {
+    document.getElementById('codeOutput').style.display = 'none';
+    document.getElementById('placeholder').style.display = 'none';
+    document.getElementById('loadingDots').style.display = 'none';
+    if (currentSample) {
+      showLivePreview(currentSample);
+    } else {
+      document.getElementById('livePreviewPanel').style.display = 'none';
+      document.getElementById('placeholder').style.display = 'flex';
+    }
+  } else {
+    document.getElementById('livePreviewPanel').style.display = 'none';
+    if (currentSample) showOutput(currentSample, tab);
+  }
+}
+
+function showOutput(sample, tab) {
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('loadingDots').style.display = 'none';
+  document.getElementById('livePreviewPanel').style.display = 'none';
+  const out = document.getElementById('codeOutput');
+  out.style.display = 'block';
+  out.innerHTML = samples[sample][tab];
+}
+
+function showLivePreview(sample) {
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('loadingDots').style.display = 'none';
+  document.getElementById('codeOutput').style.display = 'none';
+  const panel = document.getElementById('livePreviewPanel');
+  panel.style.display = 'block';
+  const frame = document.getElementById('previewFrame');
+  frame.srcdoc = previewHTML[sample];
+  const urls = { login: 'sketch2code.ai/preview/login', todo: 'sketch2code.ai/preview/todo', ecommerce: 'sketch2code.ai/preview/shop' };
+  document.getElementById('previewUrl').textContent = urls[sample] || 'sketch2code.ai/preview';
+}
+
+function setDevice(device, btn) {
+  document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const wrap = document.getElementById('previewFrameWrap');
+  const frame = document.getElementById('previewFrame');
+  const sizes = { desktop: ['100%', '280px'], tablet: ['768px', '280px'], mobile: ['375px', '280px'] };
+  const [w, h] = sizes[device];
+  wrap.style.maxWidth = w;
+  wrap.style.margin = '0 auto';
+  frame.style.height = h;
+}
+
+function copyPreviewCode() {
+  if (!currentSample) return;
+  navigator.clipboard.writeText(previewHTML[currentSample]).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✓ Copied!';
+    btn.style.color = 'var(--neon)';
+    btn.style.borderColor = 'var(--neon)';
+    setTimeout(() => { btn.textContent = '⎘ Copy HTML'; btn.style.color = ''; btn.style.borderColor = ''; }, 2000);
+  });
+}
+
+function analyzeSketch() {
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.textContent = 'Analyzing…';
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('codeOutput').style.display = 'none';
+  document.getElementById('livePreviewPanel').style.display = 'none';
+  const dots = document.getElementById('loadingDots');
+  dots.style.display = 'flex';
+
+  setTimeout(() => {
+    dots.style.display = 'none';
+    btn.textContent = '⚡ Analyze Sketch';
+    btn.disabled = false;
+    const sample = currentSample || 'login';
+    if (currentTab === 'preview') {
+      showLivePreview(sample);
+    } else {
+      showOutput(sample, currentTab);
+    }
+  }, 2200);
+}
+
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    handleFile({ files: e.dataTransfer.files });
+  }
+});
+
+// ── Full Live Preview Modal ──────────────────────────────────────────────────
+let lpZoomLevel = 100;
+const lpDeviceSizes = {
+  desktop: { w: '100%', h: '100%', maxW: '1200px', maxH: '700px', radius: '12px', notch: false },
+  tablet:  { w: '768px', h: '580px', maxW: '768px', maxH: '580px', radius: '16px', notch: false },
+  mobile:  { w: '375px', h: '700px', maxW: '375px', maxH: '700px', radius: '40px', notch: true  }
+};
+
+function openFullPreview() {
+  if (!currentSample) return;
+  const modal = document.getElementById('lpModal');
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  const frame = document.getElementById('lpFrame');
+  frame.srcdoc = previewHTML[currentSample];
+  const labels = { login: 'Login Screen', todo: 'To-Do App', ecommerce: 'E-Commerce' };
+  const urls   = { login: 'sketch2code.ai/preview/login', todo: 'sketch2code.ai/preview/todo', ecommerce: 'sketch2code.ai/preview/shop' };
+  document.getElementById('lpModalUrl').textContent = urls[currentSample] || 'sketch2code.ai/preview';
+  document.getElementById('lpStatus').textContent = 'Live Preview — ' + (labels[currentSample] || currentSample);
+  lpZoomLevel = 100;
+  document.getElementById('lpZoomLabel').textContent = '100%';
+  lpApplyDevice('desktop');
+  document.querySelectorAll('.lp-device-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.lp-device-btn')[0].classList.add('active');
+}
+
+function closeFullPreview() {
+  document.getElementById('lpModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function lpSetDevice(device, btn) {
+  document.querySelectorAll('.lp-device-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  lpApplyDevice(device);
+}
+
+function lpApplyDevice(device) {
+  const cfg = lpDeviceSizes[device];
+  const shell = document.getElementById('lpFrameShell');
+  const frame = document.getElementById('lpFrame');
+  const notch = document.getElementById('lpNotch');
+  const scale = lpZoomLevel / 100;
+
+  if (device === 'desktop') {
+    shell.style.width = '90vw';
+    shell.style.height = '75vh';
+    shell.style.maxWidth = '1200px';
+    shell.style.borderRadius = '12px';
+    shell.classList.remove('lp-mobile-frame');
+    frame.style.width = '100%';
+    frame.style.height = '75vh';
+    frame.style.transform = '';
+    frame.style.transformOrigin = '';
+    notch.style.display = 'none';
+  } else if (device === 'tablet') {
+    shell.style.width = Math.round(768 * scale) + 'px';
+    shell.style.height = Math.round(580 * scale) + 'px';
+    shell.style.maxWidth = '';
+    shell.style.borderRadius = '16px';
+    shell.classList.remove('lp-mobile-frame');
+    frame.style.width = '768px';
+    frame.style.height = '580px';
+    frame.style.transform = `scale(${scale})`;
+    frame.style.transformOrigin = 'top left';
+    notch.style.display = 'none';
+  } else {
+    shell.style.width = Math.round(375 * scale) + 'px';
+    shell.style.height = Math.round(700 * scale) + 'px';
+    shell.style.maxWidth = '';
+    shell.style.borderRadius = '40px';
+    shell.classList.add('lp-mobile-frame');
+    frame.style.width = '375px';
+    frame.style.height = '700px';
+    frame.style.transform = `scale(${scale})`;
+    frame.style.transformOrigin = 'top left';
+    notch.style.display = 'block';
+  }
+}
+
+function lpZoom(delta) {
+  lpZoomLevel = Math.max(30, Math.min(200, lpZoomLevel + delta));
+  document.getElementById('lpZoomLabel').textContent = lpZoomLevel + '%';
+  const activeBtn = document.querySelector('.lp-device-btn.active');
+  const device = activeBtn ? (activeBtn.textContent.includes('Desktop') ? 'desktop' : activeBtn.textContent.includes('Tablet') ? 'tablet' : 'mobile') : 'desktop';
+  lpApplyDevice(device);
+}
+
+function openInNewTab() {
+  if (!currentSample) return;
+  const blob = new Blob([previewHTML[currentSample]], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// Close modal on Escape key
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeFullPreview();
+});
+</script>
+</body>
+</html>

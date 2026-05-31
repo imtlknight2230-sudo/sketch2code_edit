@@ -62,10 +62,15 @@ section{position:relative;z-index:1}
 .problem-card .icon{width:40px;height:40px;border-radius:10px;background:rgba(228,75,74,0.15);border:1px solid rgba(228,75,74,0.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:1rem}
 .problem-card h3{font-size:1rem;font-weight:600;margin-bottom:.5rem}
 .problem-card p{font-size:.875rem;color:var(--muted);line-height:1.6}
-.flow-old{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:3rem;padding:1.25rem;background:rgba(228,75,74,0.06);border:1px solid rgba(228,75,74,0.2);border-radius:10px}
-.flow-old span{font-size:.8rem;font-weight:500;color:#e24b4a}
-.flow-arrow{color:var(--muted) !important;font-size:.8rem}
-.flow-time{margin-left:auto;font-size:.8rem;font-family:var(--mono);color:#e24b4a;font-weight:600}
+.flow-old{display:block;margin-top:3rem;padding:1.5rem;background:rgba(228,75,74,0.06);border:1px solid rgba(228,75,74,0.2);border-radius:16px}
+.comparison-title{font-size:.92rem;font-weight:700;color:#e24b4a;margin-bottom:.85rem;letter-spacing:.02em}
+.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.comparison-card{background:rgba(0,0,0,0.15);border:1px solid rgba(228,75,74,0.18);border-radius:14px;padding:1rem}
+.comparison-highlight{background:rgba(0,245,196,0.08);border-color:rgba(0,245,196,0.2)}
+.comparison-heading{font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:.45rem}
+.comparison-line{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:.5rem}
+.comparison-detail{font-size:.78rem;color:#e24b4a;line-height:1.5}
+.flow-time{display:block;margin-top:1rem;font-size:.8rem;font-family:var(--mono);color:#e24b4a;font-weight:600}
 .flow-new{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:1rem;padding:1.25rem;background:rgba(0,245,196,0.05);border:1px solid rgba(0,245,196,0.2);border-radius:10px}
 .flow-new span{font-size:.8rem;font-weight:500;color:var(--neon)}
 .flow-time-new{margin-left:auto;font-size:.8rem;font-family:var(--mono);color:var(--neon);font-weight:600}
@@ -174,6 +179,39 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
 /* Floating preview trigger button */
 .open-preview-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(0,245,196,0.1);border:1px solid rgba(0,245,196,0.35);color:var(--neon);font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:6px;cursor:pointer;font-family:var(--font);transition:all .2s;white-space:nowrap}
 .open-preview-btn:hover{background:rgba(0,245,196,0.18);border-color:var(--neon)}
+
+/* ── Local AI Editor Panel ── */
+.edit-panel{margin-top:.85rem;background:rgba(7,9,20,0.95);border:1px solid rgba(123,97,255,0.3);border-radius:10px;overflow:hidden}
+.edit-panel-header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(123,97,255,0.1);border-bottom:1px solid rgba(123,97,255,0.2)}
+.edit-panel-icon{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#7b61ff,#00f5c4);display:flex;align-items:center;justify-content:center;font-size:.65rem;flex-shrink:0}
+.edit-panel-title{font-size:.72rem;font-weight:700;color:#a78bfa;font-family:var(--mono);letter-spacing:.08em}
+.edit-panel-badge{margin-left:auto;font-size:.62rem;background:rgba(0,245,196,0.1);border:1px solid rgba(0,245,196,0.25);color:var(--neon);padding:2px 7px;border-radius:10px;font-family:var(--mono)}
+.edit-chips{display:flex;gap:5px;flex-wrap:wrap;padding:8px 10px 4px}
+.edit-chip{background:rgba(123,97,255,0.08);border:1px solid rgba(123,97,255,0.22);color:#c4b5fd;font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:20px;cursor:pointer;font-family:var(--font);transition:all .18s;white-space:nowrap;user-select:none}
+.edit-chip:hover{background:rgba(123,97,255,0.2);border-color:#a78bfa;color:#e9d5ff}
+.edit-input-row{display:flex;gap:7px;padding:6px 10px 8px;align-items:flex-end}
+.edit-input{flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(123,97,255,0.28);border-radius:7px;padding:7px 11px;font-size:.8rem;font-family:var(--font);color:var(--text);resize:none;min-height:36px;max-height:90px;line-height:1.5;outline:none;transition:border-color .2s}
+.edit-input::placeholder{color:rgba(136,146,164,0.6)}
+.edit-input:focus{border-color:rgba(123,97,255,0.65)}
+.edit-send{background:linear-gradient(135deg,#7b61ff,#00f5c4);border:none;border-radius:7px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:opacity .2s;font-size:.9rem;color:#000;font-weight:700}
+.edit-send:hover{opacity:.82}
+.edit-send:disabled{opacity:.3;cursor:not-allowed}
+.edit-feedback{min-height:20px;padding:0 10px 7px;font-size:.7rem;font-family:var(--mono);display:flex;align-items:center;gap:6px}
+.edit-feedback.ok{color:var(--neon)}
+.edit-feedback.err{color:#f87171}
+.edit-feedback.busy{color:#a78bfa}
+.edit-dot{width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;animation:bounce .8s infinite}
+.edit-dot:nth-child(2){animation-delay:.18s}
+.edit-dot:nth-child(3){animation-delay:.36s}
+.edit-history{display:flex;gap:5px;align-items:center;padding:0 10px 8px;overflow-x:auto;border-top:1px solid rgba(123,97,255,0.12)}
+.edit-history::-webkit-scrollbar{height:2px}
+.edit-history::-webkit-scrollbar-thumb{background:rgba(123,97,255,0.3);border-radius:2px}
+.edit-hist-label{font-size:.65rem;color:var(--muted);white-space:nowrap;font-family:var(--mono);flex-shrink:0;padding-top:6px}
+.edit-hist-pill{background:var(--glass);border:1px solid var(--border);color:var(--muted);font-size:.65rem;padding:2px 8px;border-radius:4px;white-space:nowrap;cursor:pointer;font-family:var(--font);margin-top:6px;flex-shrink:0;transition:border-color .18s}
+.edit-hist-pill:hover{border-color:var(--neon);color:var(--neon)}
+.edit-undo{background:var(--glass);border:1px solid var(--border);color:var(--muted);font-size:.65rem;padding:3px 9px;border-radius:5px;cursor:pointer;font-family:var(--font);margin-left:auto;margin-top:6px;flex-shrink:0;transition:all .18s;white-space:nowrap}
+.edit-undo:hover{border-color:var(--neon);color:var(--neon)}
+.edit-undo:disabled{opacity:.28;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -224,12 +262,20 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
     <div class="problem-card"><div class="icon">🔄</div><h3>Repetitive Rework</h3><p>Every small change — resize a button, shift a layout — triggers another round of manual coding. Nothing reuses itself.</p></div>
   </div>
   <div class="flow-old">
-    <span>Sketch</span><span class="flow-arrow">→</span>
-    <span>Figma Design</span><span class="flow-arrow">→</span>
-    <span>Frontend Dev</span><span class="flow-arrow">→</span>
-    <span>Backend Integration</span><span class="flow-arrow">→</span>
-    <span>Testing</span>
-    <span class="flow-time">≈ 8–16 hrs</span>
+    <div class="comparison-title">Traditional design handoff vs Sketch2Code AI</div>
+    <div class="comparison-grid">
+      <div class="comparison-card">
+        <div class="comparison-heading">Traditional workflow</div>
+        <div class="comparison-line">Sketch → Figma design → Frontend dev → Backend integration → Testing</div>
+        <div class="comparison-detail">Multiple teams, manual translation, lengthy feedback loops.</div>
+      </div>
+      <div class="comparison-card comparison-highlight">
+        <div class="comparison-heading">Sketch2Code AI</div>
+        <div class="comparison-line">Sketch → Upload → AI analysis → Live app preview</div>
+        <div class="comparison-detail">One step conversion, instant code generation, fewer handoffs.</div>
+      </div>
+    </div>
+    <span class="flow-time">From hours to seconds</span>
   </div>
   <div class="flow-new">
     <span>Sketch</span><span class="flow-arrow" style="color:var(--muted)">→</span>
@@ -360,6 +406,43 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
               </div>
               <div id="previewFrameWrap" class="preview-frame-wrap">
                 <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+              </div>
+            </div>
+            <!-- ── Local Prompt Editor ── -->
+            <div class="edit-panel" id="editPanel">
+              <div class="edit-panel-header">
+                <div class="edit-panel-icon">✦</div>
+                <span class="edit-panel-title">// LAYOUT EDITOR</span>
+                <span class="edit-panel-badge">100% local · no API</span>
+              </div>
+              <div class="edit-chips">
+                <span class="edit-chip" onclick="fillEdit('dark background')">Dark bg</span>
+                <span class="edit-chip" onclick="fillEdit('light background')">Light bg</span>
+                <span class="edit-chip" onclick="fillEdit('make buttons blue')">Blue buttons</span>
+                <span class="edit-chip" onclick="fillEdit('make buttons green')">Green buttons</span>
+                <span class="edit-chip" onclick="fillEdit('make buttons red')">Red buttons</span>
+                <span class="edit-chip" onclick="fillEdit('increase font size')">Bigger text</span>
+                <span class="edit-chip" onclick="fillEdit('decrease font size')">Smaller text</span>
+                <span class="edit-chip" onclick="fillEdit('add border radius')">Round corners</span>
+                <span class="edit-chip" onclick="fillEdit('remove border radius')">Sharp corners</span>
+                <span class="edit-chip" onclick="fillEdit('center all text')">Center text</span>
+                <span class="edit-chip" onclick="fillEdit('hide header')">Hide header</span>
+                <span class="edit-chip" onclick="fillEdit('show header')">Show header</span>
+                <span class="edit-chip" onclick="fillEdit('add padding')">More padding</span>
+                <span class="edit-chip" onclick="fillEdit('bold all text')">Bold text</span>
+                <span class="edit-chip" onclick="fillEdit('make background purple')">Purple bg</span>
+              </div>
+              <div class="edit-input-row">
+                <textarea class="edit-input" id="editInput" rows="1"
+                  placeholder='e.g. "make buttons red", "dark background", "increase font size"…'
+                  onkeydown="editKeydown(event)" oninput="editGrow(this)"></textarea>
+                <button class="edit-send" id="editSendBtn" onclick="applyEdit()" title="Apply">▶</button>
+              </div>
+              <div class="edit-feedback" id="editFeedback"></div>
+              <div class="edit-history" id="editHistory">
+                <span class="edit-hist-label">History →</span>
+                <span style="font-size:.65rem;color:rgba(136,146,164,0.4);font-family:var(--mono);padding-top:6px" id="editHistEmpty">no edits yet</span>
+                <button class="edit-undo" id="editUndoBtn" onclick="undoEdit()" disabled>↩ Undo</button>
               </div>
             </div>
           </div>
@@ -982,6 +1065,399 @@ function openInNewTab() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeFullPreview();
 });
+
+// ══════════════════════════════════════════════════════════════════════════════
+// LOCAL LAYOUT EDITOR — 100% browser, zero API calls
+// ══════════════════════════════════════════════════════════════════════════════
+
+let editHistory = [];   // stack of {prompt, srcdoc} for undo
+let editBase = null;    // current srcdoc string (with all edits applied)
+
+// Called by showLivePreview to sync editBase
+function initEditBase(sample) {
+  editBase = previewHTML[sample];
+  editHistory = [];
+  renderEditHistory();
+  setEditFeedback('', '');
+}
+
+function fillEdit(text) {
+  const inp = document.getElementById('editInput');
+  inp.value = text;
+  editGrow(inp);
+  inp.focus();
+}
+
+function editGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 90) + 'px';
+}
+
+function editKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); applyEdit(); }
+}
+
+function setEditFeedback(type, msg, dots) {
+  const el = document.getElementById('editFeedback');
+  el.className = 'edit-feedback' + (type ? ' ' + type : '');
+  if (dots) {
+    el.innerHTML = `<span class="edit-dot"></span><span class="edit-dot"></span><span class="edit-dot"></span><span style="margin-left:4px">${msg}</span>`;
+  } else {
+    el.textContent = msg;
+  }
+}
+
+function renderEditHistory() {
+  const row = document.getElementById('editHistory');
+  const empty = document.getElementById('editHistEmpty');
+  const undoBtn = document.getElementById('editUndoBtn');
+  // Remove old pills
+  row.querySelectorAll('.edit-hist-pill').forEach(p => p.remove());
+  if (editHistory.length === 0) {
+    empty.style.display = '';
+    undoBtn.disabled = true;
+  } else {
+    empty.style.display = 'none';
+    undoBtn.disabled = false;
+    editHistory.slice().reverse().slice(0, 6).forEach(item => {
+      const pill = document.createElement('span');
+      pill.className = 'edit-hist-pill';
+      pill.textContent = item.prompt.length > 24 ? item.prompt.slice(0, 24) + '…' : item.prompt;
+      pill.title = item.prompt;
+      row.insertBefore(pill, undoBtn);
+    });
+  }
+}
+
+function undoEdit() {
+  if (!editHistory.length) return;
+  const prev = editHistory.pop();
+  editBase = prev.srcdoc;
+  document.getElementById('previewFrame').srcdoc = editBase;
+  renderEditHistory();
+  setEditFeedback('ok', '↩ Reverted to previous state');
+  setTimeout(() => setEditFeedback('', ''), 2500);
+}
+
+// ── The rule engine ──────────────────────────────────────────────────────────
+// Each rule has: test (regex on lower-cased prompt) and apply (fn that gets the iframe doc)
+
+const RULES = [
+
+  // ── BACKGROUND ──────────────────────────────────────────────────────────
+  { test: /\b(dark|black)\s*(bg|background|theme|mode)?\b/,
+    apply(doc) { applyBodyStyle(doc, 'backgroundColor', '#0d0d0d'); applyBodyStyle(doc, 'color', '#f0f0f0'); return 'Dark background applied'; } },
+
+  { test: /\b(light|white)\s*(bg|background|theme|mode)?\b/,
+    apply(doc) { applyBodyStyle(doc, 'backgroundColor', '#ffffff'); applyBodyStyle(doc, 'color', '#111111'); return 'Light background applied'; } },
+
+  { test: /background\s*(color\s*)?(to\s*)?(purple|violet)/,
+    apply(doc) { applyBodyStyle(doc, 'backgroundColor', '#2d1b69'); applyBodyStyle(doc, 'color', '#f0eaff'); return 'Purple background applied'; } },
+
+  { test: /background\s*(color\s*)?(to\s*)?(blue)/,
+    apply(doc) { applyBodyStyle(doc, 'backgroundColor', '#0f1e3d'); applyBodyStyle(doc, 'color', '#e8f0fe'); return 'Blue background applied'; } },
+
+  { test: /background\s*(color\s*)?(to\s*)?(green)/,
+    apply(doc) { applyBodyStyle(doc, 'backgroundColor', '#0a2e1a'); applyBodyStyle(doc, 'color', '#e8f8ee'); return 'Green background applied'; } },
+
+  { test: /background\s*(color\s*)?(to\s*)?(red)/,
+    apply(doc) { applyBodyStyle(doc, 'backgroundColor', '#2e0a0a'); applyBodyStyle(doc, 'color', '#ffeaea'); return 'Red background applied'; } },
+
+  { test: /background\s*(color\s*)?(to\s*)?(yellow|gold)/,
+    apply(doc) { applyBodyStyle(doc, 'backgroundColor', '#1a1500'); applyBodyStyle(doc, 'color', '#fff8dc'); return 'Yellow background applied'; } },
+
+  { test: /background\s*(color\s*)?(to\s*)?(pink)/,
+    apply(doc) { applyBodyStyle(doc, 'backgroundColor', '#2e0a1a'); applyBodyStyle(doc, 'color', '#ffe8f0'); return 'Pink background applied'; } },
+
+  { test: /background\s*(color\s*)?(to\s*)?(gray|grey)/,
+    apply(doc) { applyBodyStyle(doc, 'backgroundColor', '#1c1c1c'); applyBodyStyle(doc, 'color', '#d0d0d0'); return 'Gray background applied'; } },
+
+  // ── BUTTONS ─────────────────────────────────────────────────────────────
+  { test: /button[s]?\s*(color\s*)?(to\s*)?(blue)|make\s*(button[s]?|btn[s]?)\s*(blue)/,
+    apply(doc) { styleButtons(doc, '#2563eb', '#fff'); return 'Buttons styled blue'; } },
+
+  { test: /button[s]?\s*(color\s*)?(to\s*)?(green)|make\s*(button[s]?|btn[s]?)\s*(green)/,
+    apply(doc) { styleButtons(doc, '#16a34a', '#fff'); return 'Buttons styled green'; } },
+
+  { test: /button[s]?\s*(color\s*)?(to\s*)?(red)|make\s*(button[s]?|btn[s]?)\s*(red)/,
+    apply(doc) { styleButtons(doc, '#dc2626', '#fff'); return 'Buttons styled red'; } },
+
+  { test: /button[s]?\s*(color\s*)?(to\s*)?(purple)|make\s*(button[s]?|btn[s]?)\s*(purple)/,
+    apply(doc) { styleButtons(doc, '#7c3aed', '#fff'); return 'Buttons styled purple'; } },
+
+  { test: /button[s]?\s*(color\s*)?(to\s*)?(orange)|make\s*(button[s]?|btn[s]?)\s*(orange)/,
+    apply(doc) { styleButtons(doc, '#ea580c', '#fff'); return 'Buttons styled orange'; } },
+
+  { test: /button[s]?\s*(color\s*)?(to\s*)?(pink)|make\s*(button[s]?|btn[s]?)\s*(pink)/,
+    apply(doc) { styleButtons(doc, '#db2777', '#fff'); return 'Buttons styled pink'; } },
+
+  { test: /button[s]?\s*(color\s*)?(to\s*)?(black)|make\s*(button[s]?|btn[s]?)\s*(black)/,
+    apply(doc) { styleButtons(doc, '#111', '#fff'); return 'Buttons styled black'; } },
+
+  { test: /button[s]?\s*(color\s*)?(to\s*)?(white)|make\s*(button[s]?|btn[s]?)\s*(white)/,
+    apply(doc) { styleButtons(doc, '#fff', '#111'); return 'Buttons styled white'; } },
+
+  // ── FONT SIZE ────────────────────────────────────────────────────────────
+  { test: /\b(increase|bigger|larger|enlarge)\s*(the\s*)?(font|text|type)\s*(size\s*)?/,
+    apply(doc) { scaleFontSizes(doc, 1.15); return 'Font size increased'; } },
+
+  { test: /\b(decrease|smaller|reduce|shrink)\s*(the\s*)?(font|text|type)\s*(size\s*)?/,
+    apply(doc) { scaleFontSizes(doc, 0.87); return 'Font size decreased'; } },
+
+  // ── FONT FAMILY ─────────────────────────────────────────────────────────
+  { test: /\bfont\s*(to\s*|family\s*)?(mono|monospace|code)/,
+    apply(doc) { applyBodyStyle(doc, 'fontFamily', 'monospace'); return 'Monospace font applied'; } },
+
+  { test: /\bfont\s*(to\s*|family\s*)?(serif)/,
+    apply(doc) { applyBodyStyle(doc, 'fontFamily', 'Georgia, serif'); return 'Serif font applied'; } },
+
+  { test: /\bfont\s*(to\s*|family\s*)?(sans|sans-serif)/,
+    apply(doc) { applyBodyStyle(doc, 'fontFamily', 'system-ui, sans-serif'); return 'Sans-serif font applied'; } },
+
+  // ── BORDER RADIUS ────────────────────────────────────────────────────────
+  { test: /\b(add|more|increase|round|rounded)\s*(border[-\s]?radius|corners?)\b|\bround\s*(all\s*)?(corner[s]?|edge[s]?)\b/,
+    apply(doc) { applyGlobalBorderRadius(doc, '12px'); return 'Rounded corners applied'; } },
+
+  { test: /\b(remove|no|sharp|square)\s*(border[-\s]?radius|corners?)\b|\bsharp\s*(corner[s]?|edge[s]?)\b/,
+    apply(doc) { applyGlobalBorderRadius(doc, '0px'); return 'Sharp corners applied'; } },
+
+  // ── TEXT ALIGNMENT ───────────────────────────────────────────────────────
+  { test: /center\s*(all\s*)?(text|content)/,
+    apply(doc) { applyBodyStyle(doc, 'textAlign', 'center'); return 'Text centered'; } },
+
+  { test: /left\s*(align\s*)?(all\s*)?(text|content)/,
+    apply(doc) { applyBodyStyle(doc, 'textAlign', 'left'); return 'Text left-aligned'; } },
+
+  { test: /right\s*(align\s*)?(all\s*)?(text|content)/,
+    apply(doc) { applyBodyStyle(doc, 'textAlign', 'right'); return 'Text right-aligned'; } },
+
+  // ── FONT WEIGHT ─────────────────────────────────────────────────────────
+  { test: /\b(bold|make.*bold|bold.*all|all.*bold)\b/,
+    apply(doc) { applyBodyStyle(doc, 'fontWeight', '700'); return 'Bold text applied'; } },
+
+  { test: /\b(normal\s*weight|remove\s*bold|unbold)\b/,
+    apply(doc) { applyBodyStyle(doc, 'fontWeight', 'normal'); return 'Normal font weight applied'; } },
+
+  // ── SPACING / PADDING ────────────────────────────────────────────────────
+  { test: /\b(add|more|increase|extra)\s*(padding|spacing|space)\b/,
+    apply(doc) { scaleAllPadding(doc, 1.5); return 'Padding increased'; } },
+
+  { test: /\b(less|remove|decrease|reduce)\s*(padding|spacing|space)\b/,
+    apply(doc) { scaleAllPadding(doc, 0.5); return 'Padding reduced'; } },
+
+  // ── SHOW / HIDE ELEMENTS ─────────────────────────────────────────────────
+  { test: /hide\s*(the\s*)?(header|nav(bar)?|navigation)/,
+    apply(doc) { toggleElements(doc, ['header','nav'], 'none'); return 'Header hidden'; } },
+
+  { test: /show\s*(the\s*)?(header|nav(bar)?|navigation)/,
+    apply(doc) { toggleElements(doc, ['header','nav'], ''); return 'Header shown'; } },
+
+  { test: /hide\s*(the\s*)?(footer)/,
+    apply(doc) { toggleElements(doc, ['footer'], 'none'); return 'Footer hidden'; } },
+
+  { test: /show\s*(the\s*)?(footer)/,
+    apply(doc) { toggleElements(doc, ['footer'], ''); return 'Footer shown'; } },
+
+  { test: /hide\s*(the\s*)?(image[s]?|img|photo[s]?)/,
+    apply(doc) { toggleElements(doc, ['img'], 'none'); return 'Images hidden'; } },
+
+  { test: /show\s*(the\s*)?(image[s]?|img|photo[s]?)/,
+    apply(doc) { toggleElements(doc, ['img'], ''); return 'Images shown'; } },
+
+  // ── BORDER ───────────────────────────────────────────────────────────────
+  { test: /add\s*(a\s*)?(border|outline)\s*(to\s*(all\s*)?(element[s]?|card[s]?|div[s]?))?/,
+    apply(doc) { applyBorderToAll(doc, '1px solid #888'); return 'Borders added'; } },
+
+  { test: /remove\s*(all\s*)?(border[s]?|outline[s]?)/,
+    apply(doc) { applyBorderToAll(doc, 'none'); return 'Borders removed'; } },
+
+  // ── SHADOWS ──────────────────────────────────────────────────────────────
+  { test: /add\s*(box\s*)?shadow[s]?/,
+    apply(doc) { applyBoxShadow(doc, '0 4px 16px rgba(0,0,0,0.2)'); return 'Shadows added'; } },
+
+  { test: /remove\s*(box\s*)?shadow[s]?/,
+    apply(doc) { applyBoxShadow(doc, 'none'); return 'Shadows removed'; } },
+
+  // ── TEXT COLOR ───────────────────────────────────────────────────────────
+  { test: /text\s*color\s*(to\s*)?(white)/,
+    apply(doc) { applyBodyStyle(doc, 'color', '#ffffff'); return 'Text color set to white'; } },
+
+  { test: /text\s*color\s*(to\s*)?(black)/,
+    apply(doc) { applyBodyStyle(doc, 'color', '#000000'); return 'Text color set to black'; } },
+
+  { test: /text\s*color\s*(to\s*)?(red)/,
+    apply(doc) { applyBodyStyle(doc, 'color', '#dc2626'); return 'Text color set to red'; } },
+
+  { test: /text\s*color\s*(to\s*)?(blue)/,
+    apply(doc) { applyBodyStyle(doc, 'color', '#2563eb'); return 'Text color set to blue'; } },
+
+  { test: /text\s*color\s*(to\s*)?(green)/,
+    apply(doc) { applyBodyStyle(doc, 'color', '#16a34a'); return 'Text color set to green'; } },
+
+  // ── LAYOUT ───────────────────────────────────────────────────────────────
+  { test: /\b(1|one|single)\s*column\s*(layout)?\b/,
+    apply(doc) { forceGridCols(doc, 1); return 'Single column layout applied'; } },
+
+  { test: /\b(2|two)\s*column[s]?\s*(layout)?\b/,
+    apply(doc) { forceGridCols(doc, 2); return '2-column layout applied'; } },
+
+  { test: /\b(3|three)\s*column[s]?\s*(layout)?\b/,
+    apply(doc) { forceGridCols(doc, 3); return '3-column layout applied'; } },
+
+  // ── LINE HEIGHT ──────────────────────────────────────────────────────────
+  { test: /\b(more|increase|larger)\s*(line\s*height|line\s*spacing|leading)\b/,
+    apply(doc) { applyBodyStyle(doc, 'lineHeight', '2'); return 'Line height increased'; } },
+
+  { test: /\b(less|decrease|tighter|reduce)\s*(line\s*height|line\s*spacing|leading)\b/,
+    apply(doc) { applyBodyStyle(doc, 'lineHeight', '1.2'); return 'Line height reduced'; } },
+
+  // ── OPACITY / TRANSPARENCY ───────────────────────────────────────────────
+  { test: /make\s*(it\s*)?(transparent|semi.?transparent)/,
+    apply(doc) { applyBodyStyle(doc, 'opacity', '0.7'); return 'Transparency applied'; } },
+
+  { test: /remove\s*transparency|full\s*opacity/,
+    apply(doc) { applyBodyStyle(doc, 'opacity', '1'); return 'Full opacity restored'; } },
+
+  // ── MAX WIDTH / CONTAINER ────────────────────────────────────────────────
+  { test: /\b(full\s*width|stretch|remove\s*max.?width)\b/,
+    apply(doc) { applyBodyStyle(doc, 'maxWidth', 'none'); applyBodyStyle(doc, 'margin', '0'); return 'Full width applied'; } },
+
+  { test: /\b(narrow|constrain|limit|centered?\s*container)\b/,
+    apply(doc) { applyBodyStyle(doc, 'maxWidth', '640px'); applyBodyStyle(doc, 'margin', '0 auto'); return 'Narrow container applied'; } },
+];
+
+// ── DOM helpers that run INSIDE the iframe document ─────────────────────────
+
+function applyBodyStyle(doc, prop, val) {
+  doc.body.style[prop] = val;
+  // Also inject a <style> override for robustness against inline styles
+  injectStyle(doc, `body{${cssify(prop)}:${val}!important}`);
+}
+
+function cssify(camel) {
+  return camel.replace(/([A-Z])/g, '-$1').toLowerCase();
+}
+
+function injectStyle(doc, css) {
+  let tag = doc.getElementById('__s2c_editor__');
+  if (!tag) {
+    tag = doc.createElement('style');
+    tag.id = '__s2c_editor__';
+    doc.head.appendChild(tag);
+  }
+  tag.textContent += '\n' + css;
+}
+
+function styleButtons(doc, bg, color) {
+  injectStyle(doc, `button,input[type=submit],input[type=button],[class*=btn],[class*=button]{background:${bg}!important;color:${color}!important;border-color:${bg}!important}`);
+}
+
+function scaleFontSizes(doc, factor) {
+  const els = doc.querySelectorAll('*');
+  els.forEach(el => {
+    const cs = getComputedStyle(el);
+    const fs = parseFloat(cs.fontSize);
+    if (fs) el.style.fontSize = (fs * factor) + 'px';
+  });
+}
+
+function applyGlobalBorderRadius(doc, val) {
+  injectStyle(doc, `*{border-radius:${val}!important}`);
+}
+
+function toggleElements(doc, selectors, display) {
+  selectors.forEach(sel => {
+    doc.querySelectorAll(sel).forEach(el => { el.style.display = display; });
+  });
+}
+
+function applyBorderToAll(doc, border) {
+  injectStyle(doc, `div,section,article,aside,main,header,footer,nav{border:${border}!important}`);
+}
+
+function applyBoxShadow(doc, shadow) {
+  injectStyle(doc, `div,section,article,aside,card,[class*=card]{box-shadow:${shadow}!important}`);
+}
+
+function scaleAllPadding(doc, factor) {
+  const els = doc.querySelectorAll('*');
+  els.forEach(el => {
+    const cs = getComputedStyle(el);
+    ['paddingTop','paddingRight','paddingBottom','paddingLeft'].forEach(p => {
+      const v = parseFloat(cs[p]);
+      if (v > 0) el.style[p] = (v * factor) + 'px';
+    });
+  });
+}
+
+function forceGridCols(doc, cols) {
+  const grids = doc.querySelectorAll('[class*=grid],[class*=row],[class*=flex],[class*=column]');
+  grids.forEach(g => {
+    g.style.display = 'grid';
+    g.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    g.style.gap = g.style.gap || '1rem';
+  });
+  if (grids.length === 0) {
+    injectStyle(doc, `.grid,.row,.flex,.columns{display:grid!important;grid-template-columns:repeat(${cols},1fr)!important}`);
+  }
+}
+
+// ── Core apply function ──────────────────────────────────────────────────────
+
+function applyEdit() {
+  if (!currentSample) return;
+  const inp = document.getElementById('editInput');
+  const raw = inp.value.trim();
+  if (!raw) return;
+
+  const prompt = raw.toLowerCase();
+  const btn = document.getElementById('editSendBtn');
+  btn.disabled = true;
+
+  setEditFeedback('busy', 'Applying…', true);
+
+  // Small delay so the "busy" state renders
+  setTimeout(() => {
+    const frame = document.getElementById('previewFrame');
+    try {
+      const iDoc = frame.contentDocument || frame.contentWindow.document;
+      let matched = false;
+
+      for (const rule of RULES) {
+        if (rule.test.test(prompt)) {
+          const msg = rule.apply(iDoc);
+          // Snapshot the updated srcdoc for undo + copy
+          const updatedHTML = iDoc.documentElement.outerHTML;
+          editHistory.push({ prompt: raw, srcdoc: editBase });
+          editBase = '<!DOCTYPE html>' + updatedHTML;
+          previewHTML[currentSample] = editBase; // keep copy/new-tab in sync
+          renderEditHistory();
+          setEditFeedback('ok', '✓ ' + msg);
+          setTimeout(() => setEditFeedback('', ''), 3000);
+          matched = true;
+          break;
+        }
+      }
+
+      if (!matched) {
+        setEditFeedback('err', '✗ Not understood. Try: "dark background", "blue buttons", "increase font size"…');
+      }
+    } catch(e) {
+      setEditFeedback('err', '✗ Could not access preview frame');
+    }
+
+    inp.value = '';
+    inp.style.height = 'auto';
+    btn.disabled = false;
+  }, 60);
+}
+
+// Expose initEditBase to showLivePreview
+const _origShowLivePreview = showLivePreview;
+showLivePreview = function(sample) {
+  _origShowLivePreview(sample);
+  initEditBase(sample);
+};
 </script>
 </body>
 </html>
